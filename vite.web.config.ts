@@ -18,13 +18,7 @@ import {
 const WEB_OUT_DIR = fileURLToPath(new URL('./.output/web', import.meta.url))
 const WEB_ENTRY_HTML = fileURLToPath(new URL('./web/index.html', import.meta.url))
 const WEB_SW_TEMPLATE = fileURLToPath(new URL('./web/sw.js', import.meta.url))
-const EXTENSION_ONLY_PUBLIC_ICONS = [
-  'icon-16.png',
-  'icon-32.png',
-  'icon-48.png',
-  'icon-96.png',
-  'icon-128.png',
-] as const
+const EXTENSION_ONLY_PUBLIC_ICONS = ['icon-16.png', 'icon-32.png', 'icon-48.png', 'icon-96.png'] as const
 
 interface WebStartupPreloadAssets {
   entryJs: string | null
