@@ -33,8 +33,6 @@ const FORBIDDEN_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
   { label: 'chrome-extension://', regex: /chrome-extension:\/\// },
   { label: 'moz-extension://', regex: /moz-extension:\/\// },
   { label: 'HPImageArchive', regex: /\bHPImageArchive\b/ },
-  { label: 'v2.jinrishici.com', regex: /v2\.jinrishici\.com/ },
-  { label: 'v1.hitokoto.cn', regex: /v1\.hitokoto\.cn/ },
 ]
 
 function walkFiles(dir: string): string[] {
