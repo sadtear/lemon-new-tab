@@ -1,0 +1,14 @@
+services:
+  lemon-new-tab:
+    build: .
+    container_name: lemon-new-tab
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3456:3456"
+    environment:
+      - PORT=3456
+      - DATA_DIR=/app/data
+      # 可选：取消注释设置同步访问密码（不填则默认免密，仅建议个人私网/内网使用）
+      # - SYNC_PASSWORD=change-me
+    volumes:
+      - ./data:/app/data

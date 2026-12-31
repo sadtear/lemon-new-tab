@@ -20,6 +20,7 @@ import type {
   SyncNotificationCategory,
 } from '../types'
 
+import { initWebServerSync, scheduleWebServerPush } from './serverSync'
 import { finalizeBulkStorageReplace, runBulkStorageReplace } from './storage'
 
 const PENDING_APPLY_KEY = 'pending-apply-v1'
@@ -287,11 +288,13 @@ export async function prepareStartupSync(): Promise<void> {
     }
   }
   updatePeriodicTimer()
+  await initWebServerSync()
   void coordinator.trigger('startup')
 }
 
 export function notifySyncDataChanged(): void {
   ensureRuntimeHooks()
+  scheduleWebServerPush()
   void getOrCreateSyncState()
     .then((state) => {
       if (

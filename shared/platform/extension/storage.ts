@@ -71,3 +71,18 @@ export async function runBulkStorageReplace<T>(task: () => Promise<T>): Promise<
 export const finalizeBulkStorageReplace: (options?: {
   suspendCurrentTab?: boolean
 }) => Promise<void> = async () => {}
+
+export function subscribeLocalStorageChanges(
+  listener: (keys: readonly string[]) => void,
+): () => void {
+  const onChanged: Parameters<typeof browser.storage.onChanged.addListener>[0] = (
+    changes,
+    area,
+  ) => {
+    if (area !== 'local') return
+    const keys = Object.keys(changes)
+    if (keys.length > 0) listener(keys)
+  }
+  browser.storage.onChanged.addListener(onChanged)
+  return () => browser.storage.onChanged.removeListener(onChanged)
+}

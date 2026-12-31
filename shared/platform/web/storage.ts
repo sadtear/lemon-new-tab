@@ -86,6 +86,16 @@ function parseKey(key: StorageKey): { area: StorageArea; name: string } {
   return { area, name }
 }
 
+type GlobalLocalListener = (keys: readonly string[]) => void
+const globalLocalListeners = new Set<GlobalLocalListener>()
+
+export function subscribeLocalStorageChanges(listener: GlobalLocalListener): () => void {
+  globalLocalListeners.add(listener)
+  return () => {
+    globalLocalListeners.delete(listener)
+  }
+}
+
 function dispatchWatchers(area: StorageArea, changes: readonly StorageChangeRecord[]): void {
   if (changes.length === 0) return
   const map = area === 'local' ? localWatchers : sessionWatchers
@@ -98,6 +108,16 @@ function dispatchWatchers(area: StorageArea, changes: readonly StorageChangeReco
           listener(cloneValue(change.newValue), cloneValue(change.oldValue))
         } catch (error) {
           console.error(`[web-storage] Watcher failed for ${area}:${change.key}:`, error)
+        }
+      }
+    }
+    if (area === 'local' && globalLocalListeners.size > 0) {
+      const keys = changes.map((change) => change.key)
+      for (const listener of Array.from(globalLocalListeners)) {
+        try {
+          listener(keys)
+        } catch (error) {
+          console.error('[web-storage] Global local listener failed:', error)
         }
       }
     }
