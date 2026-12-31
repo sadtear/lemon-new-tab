@@ -117,10 +117,24 @@ export async function updateBrowserWebDavCredentials(input: {
 export async function updateBrowserSyncPreferences(input: {
   enabled?: boolean
   scope?: Partial<LocalSyncStateV1['scope']>
+  autoSyncIntervalMinutes?: number
+  conflictPolicy?: LocalSyncStateV1['conflictPolicy']
 }): Promise<LocalSyncStateV1> {
   return patchSyncState((state) => ({
     scope: { ...state.scope, ...input.scope },
     ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
+    ...(input.autoSyncIntervalMinutes !== undefined
+      ? {
+          autoSyncIntervalMinutes:
+            Number.isFinite(input.autoSyncIntervalMinutes) && input.autoSyncIntervalMinutes > 0
+              ? Math.floor(input.autoSyncIntervalMinutes)
+              : 0,
+        }
+      : {}),
+    ...(input.conflictPolicy !== undefined ? { conflictPolicy: input.conflictPolicy } : {}),
+    ...(input.conflictPolicy === 'prefer-remote' && state.pauseReason === 'conflict'
+      ? { paused: false, pauseReason: undefined }
+      : {}),
   }))
 }
 

@@ -1,4 +1,4 @@
-import { browser } from 'wxt/browser'
+import { getPlatformOs } from '@platform/runtime'
 
 import { hashCanonicalJson, jsonEquals } from '../json.ts'
 
@@ -343,17 +343,19 @@ async function createPrivateDeviceName(): Promise<string> {
       : userAgent.includes('Chrome/')
         ? 'Chrome'
         : 'Browser'
-  const platform = await browser.runtime.getPlatformInfo().catch(() => undefined)
+  const os = await getPlatformOs()
   const osName =
-    platform?.os === 'win'
+    os === 'win'
       ? 'Windows'
-      : platform?.os === 'mac'
+      : os === 'mac'
         ? 'macOS'
-        : platform?.os === 'android'
-          ? 'Android'
-          : platform?.os === 'linux'
-            ? 'Linux'
-            : 'Device'
+        : os === 'ios'
+          ? 'iOS'
+          : os === 'android'
+            ? 'Android'
+            : os === 'linux'
+              ? 'Linux'
+              : 'Device'
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   const random = crypto.getRandomValues(new Uint8Array(4))
   const suffix = Array.from(random, (value) => alphabet[value % alphabet.length]).join('')

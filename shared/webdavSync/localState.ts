@@ -75,6 +75,13 @@ export function normalizeLocalSyncState(value: unknown): LocalSyncStateV1 {
     resourceOmissions: Array.isArray(current.resourceOmissions) ? current.resourceOmissions : [],
     scope: normalizeScope(current.scope),
     encrypted: current.encrypted === true,
+    autoSyncIntervalMinutes:
+      typeof current.autoSyncIntervalMinutes === 'number' &&
+      Number.isFinite(current.autoSyncIntervalMinutes) &&
+      current.autoSyncIntervalMinutes > 0
+        ? Math.floor(current.autoSyncIntervalMinutes)
+        : 0,
+    conflictPolicy: current.conflictPolicy === 'prefer-remote' ? 'prefer-remote' : 'ask',
   }
 }
 

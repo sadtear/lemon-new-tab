@@ -1,4 +1,4 @@
-import { browser } from 'wxt/browser'
+import { hasWebDavHostPermission, requestWebDavHostPermission } from '@platform/runtime'
 
 import { classifyWebDavAddress } from './address.ts'
 
@@ -11,17 +11,10 @@ function requiredWebDavOrigins(address: string): string[] {
 }
 
 export async function hasExactWebDavPermission(address: string): Promise<boolean> {
-  return browser.permissions.contains({
-    permissions: ['webRequest'],
-    origins: requiredWebDavOrigins(address),
-  })
+  return hasWebDavHostPermission(requiredWebDavOrigins(address))
 }
 
 /** 必须由用户手势直接调用；只申请安全跳转检测和当前 WebDAV 服务器。 */
 export function requestExactWebDavPermission(address: string): Promise<boolean> {
-  const permission = {
-    permissions: ['webRequest'] as ['webRequest'],
-    origins: requiredWebDavOrigins(address),
-  }
-  return browser.permissions.request(permission)
+  return requestWebDavHostPermission(requiredWebDavOrigins(address))
 }

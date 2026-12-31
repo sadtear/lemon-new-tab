@@ -50,6 +50,7 @@ import type {
   SyncConflictResolution,
   SyncPauseReason,
   SyncRevisionV1,
+  SyncSnapshotV1,
 } from './types.ts'
 import { SyncVersionError } from './version.ts'
 import { WebDavVaultRepository } from './webdav.ts'
@@ -227,7 +228,38 @@ async function runSynchronizationOnce(): Promise<void> {
   }
 
   const baseline = baselineAtStart
+  const preferRemote = state.conflictPolicy === 'prefer-remote'
+  const heads = findRevisionHeads(revisions)
+  const applyLatestRemoteHead = async (localSnapshot?: SyncSnapshotV1) => {
+    const latest = [...heads].sort(
+      (left, right) =>
+        Date.parse(right.createdAt) - Date.parse(left.createdAt) ||
+        right.revisionId.localeCompare(left.revisionId),
+    )[0]
+    if (!latest) return false
+    const remoteSnapshot = preserveExcludedScope(
+      latest.snapshot,
+      baseline ?? localSnapshot ?? latest.snapshot,
+      state.scope,
+    )
+    const expected = localSnapshot ?? (await captureBrowserSyncSnapshotResult(state.scope)).snapshot
+    await applyRemoteRevision({
+      repository,
+      metadata,
+      state,
+      operationId: pending.operationId,
+      revisionId: latest.revisionId,
+      snapshot: remoteSnapshot,
+      expectedLocal: expected,
+      assets: latest.assets,
+      apply: !jsonEquals(expected, remoteSnapshot),
+      encryptionKey,
+      writePresence: 'if-stale',
+    })
+    return true
+  }
   if ((!baseline || !state.baseRevisionId) && !reinitialize) {
+    if (preferRemote && (await applyLatestRemoteHead())) return
     await patchSyncState({ paused: true, pauseReason: 'conflict' })
     return
   }
@@ -236,7 +268,6 @@ async function runSynchronizationOnce(): Promise<void> {
     ...(reinitialize ? firstConnectionBase() : baseline!),
     scope: { ...scope },
   }
-  const heads = findRevisionHeads(revisions)
   const headIds = new Set(heads.map((revision) => revision.revisionId))
   const comparisonRevisions = revisions.map((revision) =>
     headIds.has(revision.revisionId)
@@ -264,10 +295,12 @@ async function runSynchronizationOnce(): Promise<void> {
     recoveredFromPrunedHistory = true
   }
   if (decision.action === 'unknown-ancestor') {
+    if (preferRemote && (await applyLatestRemoteHead(local))) return
     await patchSyncState({ paused: true, pauseReason: 'conflict' })
     return
   }
   if (decision.action === 'conflict') {
+    if (preferRemote && (await applyLatestRemoteHead(local))) return
     await persistSyncConflict(
       decision,
       revisions,

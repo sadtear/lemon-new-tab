@@ -236,6 +236,8 @@ export interface SanitizedSyncError {
   status?: number
 }
 
+export type SyncConflictPolicy = 'ask' | 'prefer-remote'
+
 export interface LocalSyncStateV1 {
   configured: boolean
   enabled: boolean
@@ -252,6 +254,8 @@ export interface LocalSyncStateV1 {
   pending?: PendingSyncOperation
   lastError?: SanitizedSyncError
   retry?: { attempt: number; nextAttemptAt?: number }
+  autoSyncIntervalMinutes?: number
+  conflictPolicy?: SyncConflictPolicy
   resourceOmissions: readonly LocalResourceOmission[]
   scope: SyncScopePreferences
   encrypted: boolean

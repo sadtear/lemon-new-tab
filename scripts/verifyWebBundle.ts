@@ -26,7 +26,6 @@ const FORBIDDEN_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
   { label: 'dev-worker-bootstrap.js', regex: /dev-worker-bootstrap\.js/ },
   { label: 'bookmark.worker', regex: /bookmark\.worker/ },
   // 混淆后不会改名的扩展运行时特征字符串
-  { label: 'webdav-sync:', regex: /webdav-sync:/ },
   { label: 'bookmark-cache:', regex: /bookmark-cache:/ },
   { label: 'extensionUpdateNotice', regex: /\bextensionUpdateNotice\b/ },
   { label: 'isAllowedIncognitoAccess', regex: /\bisAllowedIncognitoAccess\b/ },

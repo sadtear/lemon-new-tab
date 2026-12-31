@@ -8,7 +8,12 @@ import {
 } from '@/shared/extensionUpdate'
 import { createSerialQueue } from '@/shared/serialQueue'
 import { createSyncConflictDetails } from '@/shared/webdavSync/conflictDetails'
-import { nextSyncRetry, SYNC_RETRY_ALARM, SyncCoordinator } from '@/shared/webdavSync/coordinator'
+import {
+  nextSyncRetry,
+  SYNC_PERIODIC_ALARM,
+  SYNC_RETRY_ALARM,
+  SyncCoordinator,
+} from '@/shared/webdavSync/coordinator'
 import { SYNC_DATA_KEYS } from '@/shared/webdavSync/domains'
 import { serializeWebDavError, WebDavError } from '@/shared/webdavSync/errors'
 import {
@@ -366,11 +371,15 @@ export default defineBackground(() => {
       case 'webdav-sync:update-preferences': {
         const { updateBrowserSyncPreferences } =
           await import('@/shared/webdavSync/browserManagement')
-        return coordinator.runExclusive(() =>
-          updateBrowserSyncPreferences({
-            enabled: message.enabled,
-            scope: message.scope,
-          }),
+        return coordinator.runExclusive(
+          () =>
+            updateBrowserSyncPreferences({
+              enabled: message.enabled,
+              scope: message.scope,
+              autoSyncIntervalMinutes: message.autoSyncIntervalMinutes,
+              conflictPolicy: message.conflictPolicy,
+            }),
+          message.conflictPolicy === 'prefer-remote',
         )
       }
       case 'webdav-sync:update-credentials': {
@@ -406,7 +415,8 @@ export default defineBackground(() => {
   )
 
   browser.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === SYNC_RETRY_ALARM) void coordinator.trigger('natural')
+    if (alarm.name === SYNC_RETRY_ALARM || alarm.name === SYNC_PERIODIC_ALARM)
+      void coordinator.trigger('natural')
     else if (alarm.name === POMODORO_ALARM_NAME) pomodoroAlarm.onAlarm()
     else if (alarm.name === TIMER_ALARM_NAME) timerAlarm.onAlarm()
   })

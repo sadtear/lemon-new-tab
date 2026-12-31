@@ -163,6 +163,27 @@ export async function openUrlInNewWindow(url: string): Promise<void> {
   }
 }
 
+export async function openUrlsInTabs(urls: readonly string[]): Promise<number> {
+  const currentTab = await browser.tabs.getCurrent().catch(() => undefined)
+  let nextIndex = currentTab?.index !== undefined ? currentTab.index + 1 : undefined
+  let opened = 0
+  for (const url of urls) {
+    try {
+      await browser.tabs.create({
+        url,
+        active: false,
+        ...(nextIndex !== undefined ? { index: nextIndex } : {}),
+        ...(currentTab?.id !== undefined ? { openerTabId: currentTab.id } : {}),
+      })
+      if (nextIndex !== undefined) nextIndex += 1
+      opened += 1
+    } catch (error) {
+      console.warn('[runtime] Failed to open URL in tab:', url, error)
+    }
+  }
+  return opened
+}
+
 export async function openUrlInIncognito(url: string): Promise<IncognitoOpenResult> {
   if (IS_FIREFOX && !(await browser.extension.isAllowedIncognitoAccess())) {
     return 'permission-denied'
@@ -178,3 +199,41 @@ export async function openUrlInIncognito(url: string): Promise<IncognitoOpenResu
 }
 
 export async function ensureWebOnlyStyles(): Promise<void> {}
+
+export async function hasWebDavHostPermission(origins: string[]): Promise<boolean> {
+  return browser.permissions.contains({
+    permissions: ['webRequest'],
+    origins,
+  })
+}
+
+export function requestWebDavHostPermission(origins: string[]): Promise<boolean> {
+  return browser.permissions.request({
+    permissions: ['webRequest'],
+    origins,
+  })
+}
+
+export async function observeWebDavRedirect(
+  url: URL,
+  method: string,
+  request: () => Promise<Response>,
+): Promise<{ response: Response; redirectUrl?: string }> {
+  let redirectUrl: string | undefined
+  const listener = (details: { method: string; redirectUrl: string; url: string }) => {
+    if (details.url === url.href && details.method === method) redirectUrl = details.redirectUrl
+  }
+  browser.webRequest.onBeforeRedirect.addListener(listener, {
+    urls: [`${url.protocol}//${url.hostname}/*`],
+  })
+  try {
+    return { response: await request(), redirectUrl }
+  } finally {
+    browser.webRequest.onBeforeRedirect.removeListener(listener)
+  }
+}
+
+export async function getPlatformOs(): Promise<string | undefined> {
+  const platform = await browser.runtime.getPlatformInfo().catch(() => undefined)
+  return platform?.os
+}

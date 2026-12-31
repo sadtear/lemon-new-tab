@@ -64,6 +64,14 @@ export const openBrowserInternalUrl: (url: string, mode?: OpenUrlMode) => Promis
 
 export const openUrlInNewWindow: (url: string) => Promise<void> = async () => {}
 
+export async function openUrlsInTabs(urls: readonly string[]): Promise<number> {
+  let opened = 0
+  for (const url of urls) {
+    if (window.open(url, '_blank', 'noopener,noreferrer')) opened += 1
+  }
+  return opened
+}
+
 export const openUrlInIncognito: (url: string) => Promise<IncognitoOpenResult> = async () =>
   'unavailable'
 
@@ -79,4 +87,26 @@ export function ensureWebOnlyStyles(): Promise<void> {
       })
   }
   return webOnlyStylesTask
+}
+
+export const hasWebDavHostPermission: (origins: string[]) => Promise<boolean> = async () => true
+
+export const requestWebDavHostPermission: (origins: string[]) => Promise<boolean> = async () => true
+
+export async function observeWebDavRedirect(
+  _url: URL,
+  _method: string,
+  request: () => Promise<Response>,
+): Promise<{ response: Response; redirectUrl?: string }> {
+  return { response: await request() }
+}
+
+export async function getPlatformOs(): Promise<string | undefined> {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+  if (/iPad|iPhone|iPod/i.test(ua)) return 'ios'
+  if (/Android/i.test(ua)) return 'android'
+  if (/Win/i.test(ua)) return 'win'
+  if (/Mac/i.test(ua)) return 'mac'
+  if (/Linux/i.test(ua)) return 'linux'
+  return undefined
 }

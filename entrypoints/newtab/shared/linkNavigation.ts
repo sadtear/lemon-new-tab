@@ -1,4 +1,4 @@
-import { openBrowserInternalUrl } from '@platform/runtime'
+import { openBrowserInternalUrl, openUrlsInTabs } from '@platform/runtime'
 
 import { IS_WEB } from '@/shared/platform/capabilities'
 import type { OpenUrlMode } from '@/shared/platform/types'
@@ -49,4 +49,11 @@ export function openLinkUrl(url: string, target: '_blank' | '_self'): void {
     return
   }
   window.open(url, target, target === '_blank' ? 'noopener,noreferrer' : undefined)
+}
+
+/** 批量在后台标签页中打开多个链接，避免触发浏览器弹窗拦截。 */
+export async function openGroupLinks(urls: readonly string[]): Promise<number> {
+  const validUrls = urls.filter((url) => isValidUrl(url) && (!IS_WEB || !isBrowserInternalUrl(url)))
+  if (validUrls.length === 0) return 0
+  return openUrlsInTabs(validUrls)
 }

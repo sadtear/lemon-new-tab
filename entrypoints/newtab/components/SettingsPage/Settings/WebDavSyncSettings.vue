@@ -44,6 +44,9 @@ const setupVisible = ref(false)
 const dialogMode = ref<DialogMode>(null)
 const updatingScope = ref<keyof SyncScopePreferences | null>(null)
 const updatingEnabled = ref(false)
+const updatingInterval = ref(false)
+const updatingConflictPolicy = ref(false)
+const syncIntervalOptions = [0, 5, 15, 30, 60, 180] as const
 const credentialsVisible = ref(false)
 const credentials = reactive({ username: '', password: '', rememberPassword: true })
 const savingCredentials = ref(false)
@@ -160,6 +163,28 @@ async function changeEnabled(value: boolean | string | number) {
     showSyncError(error)
   } finally {
     updatingEnabled.value = false
+  }
+}
+
+async function changeInterval(value: number) {
+  updatingInterval.value = true
+  try {
+    setWebDavSyncState(await updateSyncPreferences({ autoSyncIntervalMinutes: value }))
+  } catch (error) {
+    showSyncError(error)
+  } finally {
+    updatingInterval.value = false
+  }
+}
+
+async function changeConflictPolicy(value: 'ask' | 'prefer-remote') {
+  updatingConflictPolicy.value = true
+  try {
+    setWebDavSyncState(await updateSyncPreferences({ conflictPolicy: value }))
+  } catch (error) {
+    showSyncError(error)
+  } finally {
+    updatingConflictPolicy.value = false
   }
 }
 
@@ -295,6 +320,45 @@ onMounted(() => void refresh())
           :loading="updatingEnabled"
           @change="changeEnabled"
         />
+      </div>
+
+      <div
+        data-setting-id="webdav.interval"
+        class="settings__item settings__item--horizontal settings-section--wide"
+      >
+        <div class="settings__label">{{ t('autoSyncInterval.title') }}</div>
+        <el-select
+          :model-value="state.autoSyncIntervalMinutes ?? 0"
+          :loading="updatingInterval"
+          :disabled="!state.enabled"
+          style="width: 180px"
+          @change="changeInterval"
+        >
+          <el-option
+            v-for="minutes in syncIntervalOptions"
+            :key="minutes"
+            :value="minutes"
+            :label="t(`autoSyncInterval.options.${minutes}`)"
+          />
+        </el-select>
+      </div>
+
+      <div
+        data-setting-id="webdav.conflictPolicy"
+        class="settings__item settings__item--horizontal settings__item--with-note settings-section--wide"
+      >
+        <div class="settings__label">{{ t('conflictPolicy.title') }}</div>
+        <el-select
+          :model-value="state.conflictPolicy ?? 'ask'"
+          :loading="updatingConflictPolicy"
+          :disabled="!state.enabled"
+          style="width: 180px"
+          @change="changeConflictPolicy"
+        >
+          <el-option value="ask" :label="t('conflictPolicy.options.ask')" />
+          <el-option value="prefer-remote" :label="t('conflictPolicy.options.preferRemote')" />
+        </el-select>
+        <p class="settings__item-note">{{ t('conflictPolicy.note') }}</p>
       </div>
 
       <SettingsSection

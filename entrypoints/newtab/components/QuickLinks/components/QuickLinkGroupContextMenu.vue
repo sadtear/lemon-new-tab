@@ -8,9 +8,14 @@ import ChevronUp20Filled from '~icons/fluent/chevron-up-20-filled'
 import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'
 import AddRound from '~icons/ic/round-add'
+import OpenInNewRound from '~icons/ic/round-open-in-new'
 
+import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import { DEFAULT_QUICK_LINK_GROUP_ID, type QuickLinkGroup } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
+import { isValidUrl } from '@/shared/url'
+
+import { openGroupLinks } from '@newtab/shared/linkNavigation'
 
 const props = defineProps<{
   groups: readonly QuickLinkGroup[]
@@ -33,6 +38,17 @@ const group = ref<QuickLinkGroup | null>(null)
 const position = ref(DOMRect.fromRect())
 const triggerRef = ref({ getBoundingClientRect: () => position.value })
 const groupIndex = computed(() => props.groups.findIndex((item) => item.id === group.value?.id))
+const openableUrls = computed(
+  () =>
+    group.value?.items
+      .filter((item) => !resolveBuiltInAppId(item) && isValidUrl(item.url))
+      .map((item) => item.url) ?? [],
+)
+
+function openAllLinks() {
+  if (openableUrls.value.length === 0) return
+  void openGroupLinks(openableUrls.value)
+}
 
 function open(event: MouseEvent | PointerEvent, target: QuickLinkGroup) {
   group.value = target
@@ -62,7 +78,19 @@ defineExpose({ open, close })
     <template #dropdown>
       <el-dropdown-menu class="quick-links__group-menu noselect">
         <template v-if="group">
-          <el-dropdown-item v-if="!surface" :icon="AddRound" @click="emit('create')">
+          <el-dropdown-item
+            v-if="openableUrls.length > 0"
+            :icon="OpenInNewRound"
+            @click="openAllLinks"
+          >
+            {{ t('quickLinks.groups.openAll', { count: openableUrls.length }) }}
+          </el-dropdown-item>
+          <el-dropdown-item
+            v-if="!surface"
+            :icon="AddRound"
+            :divided="openableUrls.length > 0"
+            @click="emit('create')"
+          >
             {{
               settings.quickLinks.folderView
                 ? t('quickLinks.groups.addFolder')

@@ -1,4 +1,23 @@
 {
+  "autoSyncInterval": {
+    "title": "Zamanlanmış eşitleme aralığı",
+    "options": {
+      "0": "Yalnızca değişiklikte",
+      "5": "Her 5 dakikada",
+      "15": "Her 15 dakikada",
+      "30": "Her 30 dakikada",
+      "60": "Her 1 saatte",
+      "180": "Her 3 saatte"
+    }
+  },
+  "conflictPolicy": {
+    "title": "Çakışma politikası",
+    "note": "Bulutu tercih et seçildiğinde, çakışmalarda veya farklı cihazlarda bulut içeriği otomatik uygulanır.",
+    "options": {
+      "ask": "Elle çöz",
+      "preferRemote": "Bulutu tercih et"
+    }
+  },
   "conflicts": {
     "batch": {
       "prefer": "Toplu seçim"

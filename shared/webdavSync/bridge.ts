@@ -1,4 +1,4 @@
-import { browser } from 'wxt/browser'
+import { sendWebDavSyncMessage } from '@platform/sync'
 
 import { sha256Hex } from '../json.ts'
 
@@ -13,7 +13,7 @@ import type {
 import type { BrowserWebDavSetupInput, BrowserWebDavSetupPreview } from './browserSetup.ts'
 import type { SyncConflictDisplayContext } from './conflictPresentation.ts'
 import { base64ToBytes } from './crypto.ts'
-import { deserializeWebDavError, WebDavError, type SerializedWebDavError } from './errors.ts'
+import { WebDavError } from './errors.ts'
 import type { WebDavSyncMessage } from './messages.ts'
 import type { LocalSyncStateV1, SyncConflict, SyncConflictResolution } from './types.ts'
 
@@ -28,14 +28,8 @@ export interface BrowserSyncConflictDetails {
   context: SyncConflictDisplayContext
 }
 
-async function sendMessage<T>(message: WebDavSyncMessage): Promise<T> {
-  const result: { ok: true; value: T } | { ok: false; error: SerializedWebDavError } =
-    await browser.runtime.sendMessage(message)
-  if (!result.ok) {
-    console.error(result)
-    throw deserializeWebDavError(result.error)
-  }
-  return result.value
+function sendMessage<T>(message: WebDavSyncMessage): Promise<T> {
+  return sendWebDavSyncMessage<T>(message)
 }
 
 function sendStateMessage(message: WebDavSyncMessage): Promise<LocalSyncStateV1> {
@@ -187,6 +181,8 @@ export function restoreSyncHistory(
 export function updateSyncPreferences(input: {
   enabled?: boolean
   scope?: Partial<LocalSyncStateV1['scope']>
+  autoSyncIntervalMinutes?: number
+  conflictPolicy?: LocalSyncStateV1['conflictPolicy']
 }): Promise<LocalSyncStateV1> {
   return sendStateMessage({
     type: 'webdav-sync:update-preferences',

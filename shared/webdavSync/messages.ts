@@ -64,6 +64,8 @@ export type WebDavSyncMessage =
       type: 'webdav-sync:update-preferences'
       enabled?: boolean
       scope?: Partial<LocalSyncStateV1['scope']>
+      autoSyncIntervalMinutes?: number
+      conflictPolicy?: import('./types.ts').SyncConflictPolicy
     }
   | { type: 'webdav-sync:unlock-encryption'; password: string }
   | {
@@ -140,7 +142,16 @@ const validators: Record<WebDavSyncMessage['type'], (value: MessageRecord) => bo
     isPlainRecord(m.expected) &&
     string(m.expected.currentSnapshotHash) &&
     string(m.expected.headRevisionId),
-  'webdav-sync:update-preferences': (m) => optionalBoolean(m.enabled) && scope(m.scope),
+  'webdav-sync:update-preferences': (m) =>
+    optionalBoolean(m.enabled) &&
+    scope(m.scope) &&
+    (m.autoSyncIntervalMinutes === undefined ||
+      (typeof m.autoSyncIntervalMinutes === 'number' &&
+        Number.isFinite(m.autoSyncIntervalMinutes) &&
+        m.autoSyncIntervalMinutes >= 0)) &&
+    (m.conflictPolicy === undefined ||
+      m.conflictPolicy === 'ask' ||
+      m.conflictPolicy === 'prefer-remote'),
   'webdav-sync:data-changed': empty,
   'webdav-sync:get-state': empty,
   'webdav-sync:get-conflict': empty,

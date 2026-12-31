@@ -1,5 +1,7 @@
 import { browser } from 'wxt/browser'
 
+import { deserializeWebDavError, type SerializedWebDavError } from '@/shared/webdavSync/errors'
+import type { WebDavSyncMessage } from '@/shared/webdavSync/messages'
 import {
   prepareSyncBeforeNewTabStartup,
   sendSyncDataChanged,
@@ -13,6 +15,16 @@ import type {
   SyncApplyResumeCheck,
   SyncNotificationCategory,
 } from '../types'
+
+export async function sendWebDavSyncMessage<T>(message: WebDavSyncMessage): Promise<T> {
+  const result: { ok: true; value: T } | { ok: false; error: SerializedWebDavError } =
+    await browser.runtime.sendMessage(message)
+  if (!result.ok) {
+    console.error(result)
+    throw deserializeWebDavError(result.error)
+  }
+  return result.value
+}
 
 export async function prepareStartupSync(): Promise<void> {
   await prepareSyncBeforeNewTabStartup()

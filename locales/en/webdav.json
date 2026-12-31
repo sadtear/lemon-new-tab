@@ -1,4 +1,23 @@
 {
+  "autoSyncInterval": {
+    "title": "Scheduled sync interval",
+    "options": {
+      "0": "Only on changes",
+      "5": "Every 5 minutes",
+      "15": "Every 15 minutes",
+      "30": "Every 30 minutes",
+      "60": "Every 1 hour",
+      "180": "Every 3 hours"
+    }
+  },
+  "conflictPolicy": {
+    "title": "Conflict policy",
+    "note": "When set to Prefer cloud, remote content is automatically applied on conflicts or across devices.",
+    "options": {
+      "ask": "Resolve manually",
+      "preferRemote": "Prefer cloud"
+    }
+  },
   "conflicts": {
     "batch": {
       "prefer": "Select Multiple"

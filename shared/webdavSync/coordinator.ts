@@ -1,6 +1,7 @@
 import type { LocalSyncStateV1 } from './types.ts'
 
 export const SYNC_RETRY_ALARM = 'webdav-sync-retry'
+export const SYNC_PERIODIC_ALARM = 'webdav-sync-periodic'
 const RETRYABLE_CATEGORIES = new Set([
   'network',
   'timeout',
