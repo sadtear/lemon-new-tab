@@ -83,6 +83,7 @@ async function doEnable(password?: string, overrideUrl?: string) {
       passwordDialogVisible.value = false
       passwordInput.value = ''
       ElMessage.success(t('serverSync.messages.enabled'))
+      location.reload()
       return
     }
     if (result.error === 'unauthorized') {
@@ -149,6 +150,7 @@ async function handlePull() {
     state.value = result.state
     if (result.ok) {
       ElMessage.success(t('serverSync.messages.pulled'))
+      location.reload()
     } else if (result.error === 'unauthorized') {
       passwordDialogVisible.value = true
       ElMessage.error(t('serverSync.messages.wrongPassword'))
@@ -197,7 +199,10 @@ onMounted(() => void refresh())
   >
     <component :is="state.enabled ? CloudDoneRound : CloudOffRound" class="sync-status-card__icon" />
     <div class="sync-status-card__body">
-      <div class="sync-status-card__heading">
+      <div
+        class="sync-status-card__heading"
+        style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"
+      >
         <div>{{ t('serverSync.title') }}</div>
         <el-tag :type="statusTag.type" size="small" effect="light">
           {{ statusTag.label }}

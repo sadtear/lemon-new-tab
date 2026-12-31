@@ -23,6 +23,7 @@ const SYNC_KEYS = [
   'customSearchEngine',
   'uiPreferences',
   'blockedTopStites',
+  'monetColors',
 ] as const
 
 const SYNC_KEY_SET = new Set<string>(SYNC_KEYS)
@@ -57,9 +58,22 @@ export interface ServerSyncUiState {
 let serverSyncAvailable = false
 let authRequired = false
 let applyingFromServer = false
+let suppressPushUntil = 0
+let lastAppliedJson = ''
 let pushTimer: ReturnType<typeof setTimeout> | undefined
 let hooksAttached = false
 let pullInFlight: Promise<boolean> | null = null
+
+function cancelPendingPush(): void {
+  if (pushTimer !== undefined) {
+    clearTimeout(pushTimer)
+    pushTimer = undefined
+  }
+}
+
+function isPushSuppressed(): boolean {
+  return applyingFromServer || Date.now() < suppressPushUntil
+}
 
 function readStorage(key: string): string {
   try {
@@ -189,16 +203,22 @@ async function applyPayloadData(data: Record<string, unknown>, version?: number)
       filtered[key] = data[key]
     }
   }
+  cancelPendingPush()
   applyingFromServer = true
+  // browser.storage.onChanged 与 IndexedDB queueMicrotask watcher 都在 await 返回之后异步触发，
+  // 因此需要冷却窗口防止刚拉下来的云端快照被误判为本地修改再回推覆盖服务器。
+  suppressPushUntil = Date.now() + 2500
   try {
     if (Object.keys(filtered).length > 0) {
       await setLocalValues(filtered)
+      lastAppliedJson = JSON.stringify(filtered)
     }
     if (typeof version === 'number') {
       setLastSyncedMeta(version)
     }
   } finally {
     applyingFromServer = false
+    suppressPushUntil = Date.now() + 2500
   }
 }
 
@@ -266,7 +286,7 @@ export async function pushToServerNow(
   overridePassword?: string,
   overrideServerUrl?: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!serverSyncAvailable || applyingFromServer || (!force && !isServerSyncEnabled())) {
+  if (!serverSyncAvailable || (!force && (isPushSuppressed() || !isServerSyncEnabled()))) {
     return { ok: false, error: 'disabled' }
   }
   const url = resolveApiUrl(SYNC_DATA_PATH, overrideServerUrl)
@@ -275,6 +295,10 @@ export async function pushToServerNow(
   if (authRequired && !password) return { ok: false, error: 'unauthorized' }
   try {
     const data = await getLocalValues([...SYNC_KEYS])
+    const serialized = JSON.stringify(data)
+    if (!force && serialized === lastAppliedJson) {
+      return { ok: true }
+    }
     const response = await fetch(url, {
       method: 'PUT',
       headers: {
@@ -290,6 +314,7 @@ export async function pushToServerNow(
     if (!response.ok) return { ok: false, error: 'failed' }
     const result = (await response.json()) as { ok?: boolean; version?: number }
     if (result.ok && typeof result.version === 'number') {
+      lastAppliedJson = serialized
       setLastSyncedMeta(result.version)
       return { ok: true }
     }
@@ -301,8 +326,8 @@ export async function pushToServerNow(
 }
 
 export function scheduleWebServerPush(): void {
-  if (!serverSyncAvailable || applyingFromServer || !isServerSyncEnabled()) return
-  if (pushTimer !== undefined) clearTimeout(pushTimer)
+  if (!serverSyncAvailable || isPushSuppressed() || !isServerSyncEnabled()) return
+  cancelPendingPush()
   pushTimer = setTimeout(() => {
     pushTimer = undefined
     void pushToServerNow()
@@ -313,7 +338,7 @@ function attachHooks(): void {
   if (hooksAttached || typeof window === 'undefined') return
   hooksAttached = true
   subscribeLocalStorageChanges((keys) => {
-    if (applyingFromServer || !isServerSyncEnabled()) return
+    if (isPushSuppressed() || !isServerSyncEnabled()) return
     if (keys.some((key) => SYNC_KEY_SET.has(key))) {
       scheduleWebServerPush()
     }
