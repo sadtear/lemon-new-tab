@@ -34,12 +34,19 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
 }
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Sync-Password',
+}
+
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload)
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'Content-Length': Buffer.byteLength(body),
+    ...CORS_HEADERS,
   })
   res.end(body)
 }
@@ -107,6 +114,12 @@ function readRequestBody(req) {
 }
 
 async function handleApi(req, res, pathname) {
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, CORS_HEADERS)
+    res.end()
+    return
+  }
+
   if (pathname === '/api/sync/status' && req.method === 'GET') {
     const snapshot = readStoredSnapshot()
     sendJson(res, 200, {

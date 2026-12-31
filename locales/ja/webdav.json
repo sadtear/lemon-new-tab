@@ -252,6 +252,7 @@
   "serverSync": {
     "cancel": "キャンセル",
     "changePassword": "パスワード変更",
+    "connect": "接続",
     "description": "サードパーティの WebDAV を使わず、このサーバーへ直接同期します。有効化するとページを開くたびに最新データを取得し、変更を自動アップロードします。",
     "messages": {
       "disabled": "サーバー同期をオフにしました",
@@ -270,10 +271,13 @@
     "passwordRequired": "パスワードを入力してください",
     "pullNow": "クラウドを取得",
     "pushNow": "ローカルを送信",
+    "serverUrlPlaceholder": "https://ドメイン（例：https://lemon.zeroo.vip）",
+    "serverUrlRequired": "有効なサーバー URL を入力してください（http:// または https://）",
     "status": {
       "disabled": "オフ",
       "enabled": "オン",
-      "unavailable": "利用不可"
+      "unavailable": "利用不可",
+      "unconfigured": "未設定"
     },
     "title": "サーバー同期",
     "unavailableHint": "/api/sync サービスが検出されませんでした（内蔵 Node/Docker サーバーで配信時のみ利用可能）。",

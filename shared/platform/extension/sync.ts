@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser'
 
+import { initWebServerSync, scheduleWebServerPush } from '@/shared/serverSync'
 import { deserializeWebDavError, type SerializedWebDavError } from '@/shared/webdavSync/errors'
 import type { WebDavSyncMessage } from '@/shared/webdavSync/messages'
 import {
@@ -29,10 +30,12 @@ export async function sendWebDavSyncMessage<T>(message: WebDavSyncMessage): Prom
 export async function prepareStartupSync(): Promise<void> {
   await prepareSyncBeforeNewTabStartup()
   setupOnlineSyncTrigger()
+  void initWebServerSync()
 }
 
 export function notifySyncDataChanged(): void {
   sendSyncDataChanged()
+  scheduleWebServerPush()
 }
 
 export async function getPlatformSyncState(): Promise<PlatformLocalSyncState | null> {

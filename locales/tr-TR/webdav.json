@@ -252,6 +252,7 @@
   "serverSync": {
     "cancel": "İptal",
     "changePassword": "Şifreyi değiştir",
+    "connect": "Bağlan",
     "description": "Üçüncü taraf WebDAV olmadan doğrudan bu sunucuyla eşitler. Etkinleştirildiğinde sayfa açılışında bulut verisi alınır ve yerel değişiklikler otomatik yüklenir.",
     "messages": {
       "disabled": "Sunucu eşitlemesi kapatıldı",
@@ -270,10 +271,13 @@
     "passwordRequired": "Lütfen eşitleme şifresini girin",
     "pullNow": "Buluttan al",
     "pushNow": "Yerele yükle",
+    "serverUrlPlaceholder": "https://alan-adiniz (ör. https://lemon.zeroo.vip)",
+    "serverUrlRequired": "Geçerli bir sunucu URL girin (http:// veya https://)",
     "status": {
       "disabled": "Kapalı",
       "enabled": "Açık",
-      "unavailable": "Kullanılamıyor"
+      "unavailable": "Kullanılamıyor",
+      "unconfigured": "Ayarlanmadı"
     },
     "title": "Sunucu eşitlemesi",
     "unavailableHint": "/api/sync hizmeti algılanamadı (yalnızca yerleşik Node/Docker sunucusuyla dağıtıldığında kullanılabilir).",

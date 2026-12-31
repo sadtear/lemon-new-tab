@@ -252,6 +252,7 @@
   "serverSync": {
     "cancel": "取消",
     "changePassword": "修改密码",
+    "connect": "连接",
     "description": "同步到当前部署服务器的本地文件，无需配置第三方 WebDAV；开启后打开页面会自动以云端为准拉取，本地变更后自动上传。",
     "messages": {
       "disabled": "已关闭服务器同步",
@@ -270,10 +271,13 @@
     "passwordRequired": "请输入同步密码",
     "pullNow": "拉取云端",
     "pushNow": "上传本地",
+    "serverUrlPlaceholder": "https://你的域名（如 https://lemon.zeroo.vip）",
+    "serverUrlRequired": "请输入有效的服务器地址（http:// 或 https://）",
     "status": {
       "disabled": "未开启",
       "enabled": "已开启",
-      "unavailable": "服务未启用"
+      "unavailable": "服务未启用",
+      "unconfigured": "未配置"
     },
     "title": "服务器同步",
     "unavailableHint": "未检测到 /api/sync 服务（仅在通过内置 Node/Docker 服务部署时可用）。",

@@ -1,7 +1,10 @@
 import { getLocalValues, setLocalValues, subscribeLocalStorageChanges } from '@platform/storage'
 
-const SYNC_STATUS_URL = '/api/sync/status'
-const SYNC_DATA_URL = '/api/sync'
+import { IS_WEB } from './platform/capabilities'
+
+const SYNC_STATUS_PATH = '/api/sync/status'
+const SYNC_DATA_PATH = '/api/sync'
+const SERVER_URL_KEY = 'lemon-server-sync-url'
 const ENABLED_KEY = 'lemon-server-sync-enabled'
 const LAST_VERSION_KEY = 'lemon-server-sync-version'
 const LAST_SYNCED_AT_KEY = 'lemon-server-sync-at'
@@ -42,6 +45,7 @@ interface SyncDataResponse {
 export interface ServerSyncUiState {
   available: boolean
   enabled: boolean
+  serverUrl: string
   authRequired: boolean
   hasPassword: boolean
   hasData: boolean
@@ -72,6 +76,36 @@ function writeStorage(key: string, value: string): void {
   } catch {
     // 忽略存储受限。
   }
+}
+
+export function normalizeServerUrl(value: string): string {
+  const trimmed = value.trim().replace(/\/+$/, '')
+  if (!trimmed) return ''
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return ''
+    return parsed.toString().replace(/\/+$/, '')
+  } catch {
+    return ''
+  }
+}
+
+export function getStoredServerUrl(): string {
+  return readStorage(SERVER_URL_KEY)
+}
+
+export function setStoredServerUrl(value: string): void {
+  writeStorage(SERVER_URL_KEY, normalizeServerUrl(value))
+}
+
+function resolveApiUrl(pathname: string, overrideServerUrl?: string): string | null {
+  const rawBase = overrideServerUrl !== undefined ? overrideServerUrl : getStoredServerUrl()
+  const base = normalizeServerUrl(rawBase)
+  if (!base) {
+    // 网页版默认走同源相对路径；扩展版必须显式配置服务器地址。
+    return IS_WEB ? pathname : null
+  }
+  return `${base}${pathname}`
 }
 
 export function isServerSyncEnabled(): boolean {
@@ -105,9 +139,11 @@ function buildAuthHeaders(overridePassword?: string): Record<string, string> {
   return password ? { Authorization: `Bearer ${password}` } : {}
 }
 
-async function fetchStatus(): Promise<SyncStatusResponse | null> {
+async function fetchStatus(overrideServerUrl?: string): Promise<SyncStatusResponse | null> {
+  const url = resolveApiUrl(SYNC_STATUS_PATH, overrideServerUrl)
+  if (!url) return null
   try {
-    const response = await fetch(SYNC_STATUS_URL, { cache: 'no-store' })
+    const response = await fetch(url, { cache: 'no-store' })
     if (!response.ok) return null
     const contentType = response.headers.get('content-type') || ''
     if (!contentType.includes('application/json')) return null
@@ -125,13 +161,18 @@ async function fetchStatus(): Promise<SyncStatusResponse | null> {
   }
 }
 
-export async function getServerSyncUiState(): Promise<ServerSyncUiState> {
-  const status = await fetchStatus()
+export async function getServerSyncUiState(overrideServerUrl?: string): Promise<ServerSyncUiState> {
+  const serverUrl =
+    overrideServerUrl !== undefined
+      ? normalizeServerUrl(overrideServerUrl)
+      : getStoredServerUrl()
+  const status = await fetchStatus(serverUrl)
   serverSyncAvailable = Boolean(status)
   authRequired = Boolean(status?.authRequired)
   return {
     available: serverSyncAvailable,
     enabled: serverSyncAvailable && isServerSyncEnabled(),
+    serverUrl,
     authRequired,
     hasPassword: Boolean(getStoredPassword()),
     hasData: Boolean(status?.hasData),
@@ -182,7 +223,12 @@ async function pullFromServer(force = false): Promise<{ ok: boolean; error?: str
       errorCode = 'unauthorized'
       return false
     }
-    const response = await fetch(SYNC_DATA_URL, {
+    const url = resolveApiUrl(SYNC_DATA_PATH)
+    if (!url) {
+      errorCode = 'unavailable'
+      return false
+    }
+    const response = await fetch(url, {
       cache: 'no-store',
       headers: buildAuthHeaders(),
     })
@@ -218,15 +264,18 @@ async function pullFromServer(force = false): Promise<{ ok: boolean; error?: str
 export async function pushToServerNow(
   force = false,
   overridePassword?: string,
+  overrideServerUrl?: string,
 ): Promise<{ ok: boolean; error?: string }> {
   if (!serverSyncAvailable || applyingFromServer || (!force && !isServerSyncEnabled())) {
     return { ok: false, error: 'disabled' }
   }
+  const url = resolveApiUrl(SYNC_DATA_PATH, overrideServerUrl)
+  if (!url) return { ok: false, error: 'unavailable' }
   const password = overridePassword !== undefined ? overridePassword.trim() : getStoredPassword()
   if (authRequired && !password) return { ok: false, error: 'unauthorized' }
   try {
     const data = await getLocalValues([...SYNC_KEYS])
-    const response = await fetch(SYNC_DATA_URL, {
+    const response = await fetch(url, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -283,64 +332,79 @@ function attachHooks(): void {
 }
 
 /**
- * 手动开启服务器同步（可在新设备输入密码后直接验证并同步）：
+ * 手动开启服务器同步（网页版默认同源；扩展版需传入服务器地址如 https://lemon.zeroo.vip）：
  * - 服务器有数据时立即以云端为准拉取
  * - 服务器为空时自动上传当前本机数据
  */
-export async function enableServerSync(password?: string): Promise<{
+export async function enableServerSync(
+  password?: string,
+  overrideServerUrl?: string,
+): Promise<{
   ok: boolean
   error?: 'unauthorized' | 'unavailable' | 'failed'
   state: ServerSyncUiState
 }> {
-  const status = await fetchStatus()
+  const targetUrl =
+    overrideServerUrl !== undefined
+      ? normalizeServerUrl(overrideServerUrl)
+      : getStoredServerUrl()
+  const status = await fetchStatus(targetUrl)
   if (!status) {
-    return { ok: false, error: 'unavailable', state: await getServerSyncUiState() }
+    return { ok: false, error: 'unavailable', state: await getServerSyncUiState(targetUrl) }
   }
   serverSyncAvailable = true
   authRequired = status.authRequired
   const candidate = (password ?? getStoredPassword()).trim()
   if (authRequired && !candidate) {
-    return { ok: false, error: 'unauthorized', state: await getServerSyncUiState() }
+    if (targetUrl) setStoredServerUrl(targetUrl)
+    return { ok: false, error: 'unauthorized', state: await getServerSyncUiState(targetUrl) }
+  }
+
+  const dataUrl = resolveApiUrl(SYNC_DATA_PATH, targetUrl)
+  if (!dataUrl) {
+    return { ok: false, error: 'unavailable', state: await getServerSyncUiState(targetUrl) }
   }
 
   try {
-    const response = await fetch(SYNC_DATA_URL, {
+    const response = await fetch(dataUrl, {
       cache: 'no-store',
       headers: buildAuthHeaders(candidate),
     })
     if (response.status === 401) {
-      return { ok: false, error: 'unauthorized', state: await getServerSyncUiState() }
+      return { ok: false, error: 'unauthorized', state: await getServerSyncUiState(targetUrl) }
     }
     if (response.status === 404) {
+      if (targetUrl) setStoredServerUrl(targetUrl)
       setStoredPassword(candidate)
       setServerSyncEnabled(true)
       attachHooks()
-      const pushed = await pushToServerNow(true, candidate)
+      const pushed = await pushToServerNow(true, candidate, targetUrl)
       if (!pushed.ok) {
         setServerSyncEnabled(false)
         return {
           ok: false,
           error: pushed.error === 'unauthorized' ? 'unauthorized' : 'failed',
-          state: await getServerSyncUiState(),
+          state: await getServerSyncUiState(targetUrl),
         }
       }
-      return { ok: true, state: await getServerSyncUiState() }
+      return { ok: true, state: await getServerSyncUiState(targetUrl) }
     }
     if (!response.ok) {
-      return { ok: false, error: 'failed', state: await getServerSyncUiState() }
+      return { ok: false, error: 'failed', state: await getServerSyncUiState(targetUrl) }
     }
     const payload = (await response.json()) as Partial<SyncDataResponse>
     if (!payload.ok || !payload.data || typeof payload.data !== 'object') {
-      return { ok: false, error: 'failed', state: await getServerSyncUiState() }
+      return { ok: false, error: 'failed', state: await getServerSyncUiState(targetUrl) }
     }
+    if (targetUrl) setStoredServerUrl(targetUrl)
     setStoredPassword(candidate)
     setServerSyncEnabled(true)
     attachHooks()
     await applyPayloadData(payload.data, payload.version)
-    return { ok: true, state: await getServerSyncUiState() }
+    return { ok: true, state: await getServerSyncUiState(targetUrl) }
   } catch (error) {
     console.warn('[server-sync] Enable failed:', error)
-    return { ok: false, error: 'failed', state: await getServerSyncUiState() }
+    return { ok: false, error: 'failed', state: await getServerSyncUiState(targetUrl) }
   }
 }
 
@@ -372,8 +436,7 @@ export async function pushServerSyncNow(): Promise<{
 }
 
 /**
- * 网页端启动探测：仅在用户已手动开启服务器同步时才自动拉取与监听变更，
- * 避免新设备打开页面时静默覆盖数据或弹出系统 prompt。
+ * 启动探测：仅在用户已手动开启服务器同步时才自动拉取与监听变更。
  */
 export async function initWebServerSync(): Promise<boolean> {
   if (typeof window === 'undefined') return false

@@ -252,6 +252,7 @@
   "serverSync": {
     "cancel": "Cancel",
     "changePassword": "Change password",
+    "connect": "Connect",
     "description": "Sync directly with this server without third-party WebDAV. When enabled, opening the page pulls the latest server state and local changes push automatically.",
     "messages": {
       "disabled": "Server sync disabled",
@@ -270,10 +271,13 @@
     "passwordRequired": "Please enter the sync password",
     "pullNow": "Pull cloud",
     "pushNow": "Push local",
+    "serverUrlPlaceholder": "https://your-domain (e.g. https://lemon.zeroo.vip)",
+    "serverUrlRequired": "Please enter a valid server URL (http:// or https://)",
     "status": {
       "disabled": "Off",
       "enabled": "On",
-      "unavailable": "Unavailable"
+      "unavailable": "Unavailable",
+      "unconfigured": "Not set"
     },
     "title": "Server sync",
     "unavailableHint": "No /api/sync service detected (available when deployed with the built-in Node/Docker server).",

@@ -7,12 +7,15 @@ import CloudUploadRound from '~icons/ic/round-cloud-upload'
 import LockRound from '~icons/ic/round-lock'
 import RefreshRound from '~icons/ic/round-refresh'
 
+import { IS_WEB } from '@/shared/platform/capabilities'
 import {
   disableServerSync,
   enableServerSync,
   getServerSyncUiState,
+  normalizeServerUrl,
   pullServerSyncNow,
   pushServerSyncNow,
+  setStoredServerUrl,
   type ServerSyncUiState,
 } from '@/shared/serverSync'
 
@@ -22,9 +25,11 @@ const loading = ref(true)
 const working = ref(false)
 const passwordDialogVisible = ref(false)
 const passwordInput = ref('')
+const serverUrlInput = ref('')
 const state = ref<ServerSyncUiState>({
   available: false,
   enabled: false,
+  serverUrl: '',
   authRequired: false,
   hasPassword: false,
   hasData: false,
@@ -33,7 +38,10 @@ const state = ref<ServerSyncUiState>({
   lastSyncedAt: null,
 })
 
+const needsServerUrl = computed(() => !IS_WEB && !state.value.serverUrl)
+
 const statusTag = computed(() => {
+  if (needsServerUrl.value) return { label: t('serverSync.status.unconfigured'), type: 'info' as const }
   if (!state.value.available) return { label: t('serverSync.status.unavailable'), type: 'info' as const }
   if (!state.value.enabled) return { label: t('serverSync.status.disabled'), type: 'info' as const }
   return { label: t('serverSync.status.enabled'), type: 'success' as const }
@@ -55,20 +63,22 @@ const formattedCloudUpdated = computed(() =>
     : t('never'),
 )
 
-async function refresh() {
+async function refresh(overrideUrl?: string) {
   loading.value = true
   try {
-    state.value = await getServerSyncUiState()
+    state.value = await getServerSyncUiState(overrideUrl)
+    serverUrlInput.value = state.value.serverUrl
   } finally {
     loading.value = false
   }
 }
 
-async function doEnable(password?: string) {
+async function doEnable(password?: string, overrideUrl?: string) {
   working.value = true
   try {
-    const result = await enableServerSync(password)
+    const result = await enableServerSync(password, overrideUrl)
     state.value = result.state
+    serverUrlInput.value = result.state.serverUrl
     if (result.ok) {
       passwordDialogVisible.value = false
       passwordInput.value = ''
@@ -92,12 +102,32 @@ async function doEnable(password?: string) {
   }
 }
 
+async function connectWithServerUrl() {
+  const normalized = normalizeServerUrl(serverUrlInput.value)
+  if (!normalized) {
+    ElMessage.warning(t('serverSync.serverUrlRequired'))
+    return
+  }
+  setStoredServerUrl(normalized)
+  await doEnable(undefined, normalized)
+}
+
 function handleToggle(value: boolean | string | number) {
   const next = Boolean(value)
   if (!next) {
     disableServerSync()
     void refresh()
     ElMessage.info(t('serverSync.messages.disabled'))
+    return
+  }
+  if (!IS_WEB) {
+    const normalized = normalizeServerUrl(serverUrlInput.value)
+    if (!normalized) {
+      ElMessage.warning(t('serverSync.serverUrlRequired'))
+      return
+    }
+    setStoredServerUrl(normalized)
+    void doEnable(undefined, normalized)
     return
   }
   if (!state.value.available) {
@@ -153,7 +183,7 @@ function submitPassword() {
     ElMessage.warning(t('serverSync.passwordRequired'))
     return
   }
-  void doEnable(passwordInput.value.trim())
+  void doEnable(passwordInput.value.trim(), IS_WEB ? undefined : serverUrlInput.value)
 }
 
 onMounted(() => void refresh())
@@ -178,10 +208,34 @@ onMounted(() => void refresh())
         </el-tag>
       </div>
       <p>{{ t('serverSync.description') }}</p>
+      <div v-if="!IS_WEB" style="display: flex; gap: 8px; align-items: center; margin-top: 6px">
+        <el-input
+          v-model="serverUrlInput"
+          size="small"
+          style="max-width: 280px"
+          :placeholder="t('serverSync.serverUrlPlaceholder')"
+          @keydown.enter.prevent="connectWithServerUrl"
+        />
+        <el-button
+          v-if="!state.enabled"
+          size="small"
+          type="primary"
+          :loading="working"
+          @click="connectWithServerUrl"
+        >
+          {{ t('serverSync.connect') }}
+        </el-button>
+      </div>
       <p v-if="state.available">
-        {{ t('serverSync.meta', { version: state.version, cloudTime: formattedCloudUpdated, localTime: formattedLastSynced }) }}
+        {{
+          t('serverSync.meta', {
+            version: state.version,
+            cloudTime: formattedCloudUpdated,
+            localTime: formattedLastSynced,
+          })
+        }}
       </p>
-      <p v-else>{{ t('serverSync.unavailableHint') }}</p>
+      <p v-else-if="IS_WEB">{{ t('serverSync.unavailableHint') }}</p>
     </div>
     <div class="sync-status-card__actions">
       <el-button
@@ -189,21 +243,16 @@ onMounted(() => void refresh())
         circle
         :aria-label="t('refresh')"
         :disabled="working"
-        @click="refresh"
+        @click="refresh(IS_WEB ? undefined : serverUrlInput)"
       />
       <el-switch
         :model-value="state.enabled"
         :loading="working"
-        :disabled="!state.available"
+        :disabled="IS_WEB && !state.available"
         @change="handleToggle"
       />
       <template v-if="state.enabled">
-        <el-button
-          size="small"
-          :icon="CloudDownloadRound"
-          :loading="working"
-          @click="handlePull"
-        >
+        <el-button size="small" :icon="CloudDownloadRound" :loading="working" @click="handlePull">
           {{ t('serverSync.pullNow') }}
         </el-button>
         <el-button

@@ -13,7 +13,6 @@ import StorageRound from '~icons/ic/round-storage'
 import SyncRound from '~icons/ic/round-sync'
 import WarningRound from '~icons/ic/round-warning'
 
-import { IS_WEB } from '@/shared/platform/capabilities'
 import {
   getSyncState,
   syncNow,
@@ -27,14 +26,12 @@ import { requestExactWebDavPermission } from '@/shared/webdavSync/permissions'
 import type { LocalSyncStateV1, SyncScopePreferences } from '@/shared/webdavSync/types'
 
 import RetiredCloudSyncPanel from '../components/RetiredCloudSyncPanel.vue'
+import ServerSyncPanel from '../components/ServerSyncPanel.vue'
 import type { DialogMode } from '../components/WebDavSyncManagementDialogs.vue'
 import { setWebDavSyncState, useWebDavSyncState } from '../composables/useWebDavSyncState'
 
 import SettingsSection from './SettingsSection.vue'
 
-const ServerSyncPanel = IS_WEB
-  ? defineAsyncComponent(() => import('../components/ServerSyncPanel.vue'))
-  : null
 const SetupDialog = defineAsyncComponent(() => import('../components/WebDavSetupDialog.vue'))
 const ManagementDialogs = defineAsyncComponent(
   () => import('../components/WebDavSyncManagementDialogs.vue'),
@@ -249,7 +246,7 @@ onMounted(() => void refresh())
 
 <template>
   <div v-loading="loading" class="settings-page-grid webdav-sync-page">
-    <component :is="ServerSyncPanel" v-if="IS_WEB && ServerSyncPanel" />
+    <server-sync-panel />
 
     <el-alert type="warning" :closable="false" show-icon class="settings-section--wide">
       <template #title>
