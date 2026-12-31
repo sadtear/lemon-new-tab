@@ -13,6 +13,12 @@ import { ensureI18nNamespaces } from '@/shared/i18n'
 import { clearFaviconCache } from '@/shared/media'
 import { NoteSaveError } from '@/shared/notes'
 import {
+  DEFAULT_QUICK_LINK_GROUP_ID,
+  isInfinityBackupPayload,
+  parseInfinityBackup,
+  useQuickLinksStore,
+} from '@/shared/quickLinks'
+import {
   CAP_PERMISSIONS,
   CAP_REMOTE_FAVICONS,
   CAP_RETIRED_CLOUD_SYNC,
@@ -397,6 +403,75 @@ async function disconnectBeforeReplacement() {
   )
 }
 
+async function tryHandleInfinityImport(file: File, onBeforePrompt: () => void): Promise<boolean> {
+  const isInfinityExt = file.name.toLowerCase().endsWith('.infinity')
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(await file.text())
+  } catch {
+    if (isInfinityExt) throw new Error(t('other.importExport.infinityEmpty'))
+    return false
+  }
+  if (!isInfinityBackupPayload(parsed)) {
+    if (isInfinityExt) throw new Error(t('other.importExport.infinityEmpty'))
+    return false
+  }
+  const result = parseInfinityBackup(parsed)
+  if (result.totalLinks === 0) {
+    ElMessage.warning(t('other.importExport.infinityEmpty'))
+    return true
+  }
+  onBeforePrompt()
+  try {
+    await ElMessageBox.confirm(
+      t('other.importExport.infinityConfirm', {
+        links: result.totalLinks,
+        folders: result.folders.length,
+      }),
+      t('other.importExport.import'),
+      {
+        confirmButtonText: t('common.confirm'),
+        cancelButtonText: t('common.cancel'),
+        type: 'info',
+      },
+    )
+  } catch {
+    return true
+  }
+  const quickLinksStore = useQuickLinksStore()
+  await quickLinksStore.init()
+  const hadFolders = result.folders.length > 0
+  if (hadFolders && !settings.quickLinks.grouping) {
+    settings.quickLinks.grouping = true
+    await nextTick()
+    await quickLinksStore.init()
+  }
+  let addedCount = 0
+  if (result.defaultLinks.length > 0) {
+    const res = await quickLinksStore.addQuickLinksToGroup(
+      DEFAULT_QUICK_LINK_GROUP_ID,
+      result.defaultLinks,
+    )
+    addedCount += res.added
+  }
+  for (const folder of result.folders) {
+    const existing = folder.name
+      ? quickLinksStore.groups.find((group) => group.name === folder.name)
+      : undefined
+    const targetGroup = existing ?? (await quickLinksStore.createGroup(folder.name))
+    const res = await quickLinksStore.addQuickLinksToGroup(targetGroup.id, folder.links)
+    addedCount += res.added
+  }
+  notifySyncDataChanged()
+  ElMessage.success(
+    t('other.importExport.infinitySuccess', {
+      links: addedCount,
+      folders: result.folders.length,
+    }),
+  )
+  return true
+}
+
 async function handleFileChange(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input?.files?.[0]
@@ -409,6 +484,7 @@ async function handleFileChange(event: Event) {
   const loading = showLoading(t('other.importExport.validating'))
   let applying: ReturnType<typeof showLoading> | undefined
   try {
+    if (await tryHandleInfinityImport(file, () => loading.close())) return
     const prepared = await prepareBrowserImport(file)
     loading.close()
     const state = CAP_WEBDAV_SYNC ? await getPlatformSyncState() : null
@@ -600,7 +676,7 @@ function changeLanguage(lang: string) {
     <input
       ref="fileInput"
       type="file"
-      accept="application/json,.json"
+      accept="application/json,.json,.infinity"
       style="display: none"
       @change="handleFileChange"
     />

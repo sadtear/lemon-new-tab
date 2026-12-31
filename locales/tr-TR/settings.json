@@ -368,8 +368,11 @@
       "exporting": "Yedek oluşturuluyor...",
       "import": "İçe Aktar",
       "importFailed": "İçe aktarma başarısız: {{reason}}",
-      "importSuccess": "İçe aktarma başarılı",
       "importing": "İçe aktarılan veriler güvenli şekilde uygulanıyor...",
+      "importSuccess": "İçe aktarma başarılı",
+      "infinityConfirm": "Infinity yedeği algılandı ({{links}} bağlantı, {{folders}} klasör). Yalnızca web bağlantıları ve klasör kategorileri (yinelenenler atlanarak) içe aktarılacak. Devam edilsin mi?",
+      "infinityEmpty": "Bu Infinity yedeğinde içe aktarılabilir bağlantı bulunamadı",
+      "infinitySuccess": "{{links}} bağlantı ({{folders}} klasör) içe aktarıldı",
       "noFileSelected": "Dosya seçilmedi",
       "omittedIcons": "Bu yedeklemede çok büyük olan {{count}} kullanıcı simgesi atlandı",
       "syncMode": {

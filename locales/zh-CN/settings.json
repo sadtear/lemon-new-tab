@@ -368,8 +368,11 @@
       "exporting": "正在创建备份...",
       "import": "导入",
       "importFailed": "导入失败：{{reason}}",
-      "importSuccess": "导入成功",
       "importing": "正在安全应用导入数据...",
+      "importSuccess": "导入成功",
+      "infinityConfirm": "检测到 Infinity 备份（共 {{links}} 个网址，{{folders}} 个文件夹）。仅导入网址与分类文件夹（自动去重），是否继续？",
+      "infinityEmpty": "未在 Infinity 备份中找到可导入的网址",
+      "infinitySuccess": "已导入 {{links}} 个网址（{{folders}} 个文件夹）",
       "noFileSelected": "未选择文件",
       "omittedIcons": "本次备份已跳过 {{count}} 个过大的用户图标",
       "syncMode": {

@@ -368,8 +368,11 @@
       "exporting": "バックアップを作成中...",
       "import": "インポート",
       "importFailed": "インポートに失敗しました：{{reason}}",
-      "importSuccess": "インポートが完了しました",
       "importing": "インポートデータを安全に適用中...",
+      "importSuccess": "インポートが完了しました",
+      "infinityConfirm": "Infinity バックアップを検出しました（{{links}} 件のリンク、{{folders}} 個のフォルダ）。URL とフォルダ分類のみを重複除外してインポートします。続行しますか？",
+      "infinityEmpty": "この Infinity バックアップにインポート可能なリンクが見つかりませんでした",
+      "infinitySuccess": "{{links}} 件のリンク（{{folders}} 個のフォルダ）をインポートしました",
       "noFileSelected": "ファイルが選択されていません",
       "omittedIcons": "サイズ上限を超える {{count}} 件のユーザーアイコンはこのバックアップから除外されました",
       "syncMode": {

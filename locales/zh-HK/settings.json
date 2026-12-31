@@ -368,8 +368,11 @@
       "exporting": "正在建立備份...",
       "import": "匯入",
       "importFailed": "匯入失敗：{{reason}}",
-      "importSuccess": "匯入成功",
       "importing": "正在安全套用匯入資料...",
+      "importSuccess": "匯入成功",
+      "infinityConfirm": "偵測到 Infinity 備份（共 {{links}} 個網址，{{folders}} 個資料夾）。僅匯入網址與分類資料夾（自動去重），是否繼續？",
+      "infinityEmpty": "未在 Infinity 備份中找到可匯入的網址",
+      "infinitySuccess": "已匯入 {{links}} 個網址（{{folders}} 個資料夾）",
       "noFileSelected": "未選擇檔案",
       "omittedIcons": "今次備份已略過 {{count}} 個過大的用戶圖示",
       "syncMode": {

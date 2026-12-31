@@ -368,8 +368,11 @@
       "exporting": "Creating backup...",
       "import": "Import",
       "importFailed": "Import failed: {{reason}}",
-      "importSuccess": "Import successful",
       "importing": "Safely applying imported data...",
+      "importSuccess": "Import successful",
+      "infinityConfirm": "Detected an Infinity backup ({{links}} links, {{folders}} folders). Only web links and folder categories will be imported (deduplicated). Continue?",
+      "infinityEmpty": "No importable web links were found in this Infinity backup",
+      "infinitySuccess": "Imported {{links}} links ({{folders}} folders)",
       "noFileSelected": "No file selected",
       "omittedIcons": "{{count}} oversized selected icons were omitted from this backup",
       "syncMode": {
