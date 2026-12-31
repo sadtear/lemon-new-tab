@@ -11,6 +11,7 @@ import StickyNote2Round from '~icons/ic/round-sticky-note-2'
 import TimerRound from '~icons/ic/round-timer'
 
 import type { BuiltInAppId } from '@/shared/builtinAppIds'
+import { getNoteTitle, listNotes, noteStorage } from '@/shared/notes'
 
 import { formatCountdownCompactDays, useWidgetsStore } from './composables/useWidgetsState'
 
@@ -39,14 +40,41 @@ const emit = defineEmits<{
 const { t } = useTranslation()
 const store = useWidgetsStore()
 
+const noteCount = ref(0)
+const topNoteTitle = ref('')
+let unwatchNotes: (() => void) | null = null
+
+async function refreshNotePill() {
+  const notes = await listNotes()
+  noteCount.value = notes.length
+  const first = notes[0]
+  topNoteTitle.value = first ? getNoteTitle(first) || t('note.untitled') : ''
+}
+
+onMounted(() => {
+  if (props.widgetId !== 'note') return
+  void refreshNotePill()
+  unwatchNotes = noteStorage.watch(() => {
+    void refreshNotePill()
+  })
+})
+
+onBeforeUnmount(() => {
+  unwatchNotes?.()
+  unwatchNotes = null
+})
+
 const firstActiveTodo = computed(() => store.todos.find((item) => !item.completed) ?? null)
 
 const pillDisplay = computed(() => {
   switch (props.widgetId) {
     case 'note':
       return {
-        title: t('builtinApps.note'),
-        sub: '',
+        title:
+          noteCount.value > 0
+            ? t('widgets.note.pillCount', { count: noteCount.value })
+            : t('builtinApps.note'),
+        sub: props.inTray ? topNoteTitle.value : '',
         isTime: false,
         progressWidth: '',
         toggle: null,

@@ -22,6 +22,7 @@ export interface WidgetDimensions {
 const WIDGET_CARD_WIDTH = 272
 
 export const WIDGET_DIMENSIONS: Record<WidgetId, WidgetDimensions> = {
+  note: { expandedW: WIDGET_CARD_WIDTH, expandedH: 312, pillW: 128, pillH: 40 },
   todo: { expandedW: WIDGET_CARD_WIDTH, expandedH: 312, pillW: 128, pillH: 40 },
   pomodoro: { expandedW: WIDGET_CARD_WIDTH, expandedH: 284, pillW: 146, pillH: 40 },
   timer: { expandedW: WIDGET_CARD_WIDTH, expandedH: 296, pillW: 152, pillH: 40 },

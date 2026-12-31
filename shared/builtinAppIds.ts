@@ -1,6 +1,6 @@
-export const WIDGET_BUILT_IN_APP_IDS = ['todo', 'pomodoro', 'timer', 'countdown'] as const
+export const WIDGET_BUILT_IN_APP_IDS = ['note', 'todo', 'pomodoro', 'timer', 'countdown'] as const
 
-export const BUILT_IN_APP_IDS = ['note', ...WIDGET_BUILT_IN_APP_IDS] as const
+export const BUILT_IN_APP_IDS = WIDGET_BUILT_IN_APP_IDS
 
 export type BuiltInAppId = (typeof BUILT_IN_APP_IDS)[number]
 

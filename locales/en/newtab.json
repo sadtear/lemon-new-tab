@@ -316,6 +316,7 @@
       "moveDown": "Move down",
       "moveTo": "Move to Group",
       "moveUp": "Move up",
+      "openAll": "Open all links ({{count}})",
       "rename": "Rename",
       "selectAddTarget": "Choose a group for the new link",
       "selectMoveTarget": "Choose a group to move to",
@@ -403,8 +404,8 @@
       "expandCard": "Expand card",
       "openFull": "Open full view",
       "openWidgets": "Open widgets",
-      "pinToPage": "Pin to page",
       "pinnedOnPage": "Pinned on page",
+      "pinToPage": "Pin to page",
       "unpinFromPage": "Unpin from page"
     },
     "countdown": {
@@ -431,6 +432,13 @@
       "todayShort": "Today",
       "unpinCover": "Unpin cover",
       "yearlyBadge": "Yearly"
+    },
+    "note": {
+      "empty": "No notes yet",
+      "pillCount": "{{count}} notes",
+      "placeholder": "Write a quick note…",
+      "showEditor": "Back to editor",
+      "showList": "Notes list"
     },
     "pomodoro": {
       "breakDone": "Break is over. Ready for the next focus session?",
@@ -495,8 +503,8 @@
       "filterActive": "Active",
       "filterAll": "All",
       "filterCompleted": "Done",
-      "focusTask": "Focus with Pomodoro",
       "focusing": "Focusing",
+      "focusTask": "Focus with Pomodoro",
       "pillCount": "{{count}} to-do",
       "quickAddPlaceholder": "Add a task and press Enter",
       "searchPlaceholder": "Search tasks…",

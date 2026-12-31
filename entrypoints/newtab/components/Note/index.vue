@@ -43,6 +43,7 @@ import { assertBrowserNoteSnapshotSize } from '@/shared/webdavSync/browserData'
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import WidgetPinButton from '@newtab/components/Widgets/WidgetPinButton.vue'
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { splitHighlightSegments, tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isOnlyTouchDevice, isTouchEvent } from '@newtab/shared/touch'
@@ -896,6 +897,10 @@ onScopeDispose(() => {
             </el-dropdown-menu>
           </template>
         </el-dropdown>
+      </div>
+
+      <div v-if="!isCompactDetail" class="note-header-actions" @mousedown.stop>
+        <widget-pin-button widget-id="note" />
       </div>
 
       <div

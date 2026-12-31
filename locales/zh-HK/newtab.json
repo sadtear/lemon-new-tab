@@ -316,6 +316,7 @@
       "moveDown": "下移",
       "moveTo": "移動到群組",
       "moveUp": "上移",
+      "openAll": "開啟全部連結（{{count}}）",
       "rename": "重新命名",
       "selectAddTarget": "選擇要新增到哪個群組",
       "selectMoveTarget": "選擇要移動到哪個群組",
@@ -403,8 +404,8 @@
       "expandCard": "展開卡片",
       "openFull": "打開完整檢視",
       "openWidgets": "打開小工具",
-      "pinToPage": "釘選到頁面",
       "pinnedOnPage": "已釘選於頁面",
+      "pinToPage": "釘選到頁面",
       "unpinFromPage": "取消釘選於頁面"
     },
     "countdown": {
@@ -431,6 +432,13 @@
       "todayShort": "今天",
       "unpinCover": "取消封面置頂",
       "yearlyBadge": "每年"
+    },
+    "note": {
+      "empty": "暫無便籤",
+      "pillCount": "{{count}} 條便籤",
+      "placeholder": "隨手記點什麼…",
+      "showEditor": "返回編輯",
+      "showList": "便籤清單"
     },
     "pomodoro": {
       "breakDone": "休息結束，準備開始下一輪專注吧",
@@ -495,8 +503,8 @@
       "filterActive": "未完成",
       "filterAll": "全部",
       "filterCompleted": "已完成",
-      "focusTask": "關聯到番茄鐘專注",
       "focusing": "專注中",
+      "focusTask": "關聯到番茄鐘專注",
       "pillCount": "{{count}} 待辦",
       "quickAddPlaceholder": "新增待辦，按 Enter 儲存",
       "searchPlaceholder": "搜尋待辦事項…",

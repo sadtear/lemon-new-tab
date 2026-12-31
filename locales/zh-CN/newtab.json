@@ -316,6 +316,7 @@
       "moveDown": "下移",
       "moveTo": "移动到分组",
       "moveUp": "上移",
+      "openAll": "打开全部链接（{{count}}）",
       "rename": "重命名",
       "selectAddTarget": "选择添加到哪个分组",
       "selectMoveTarget": "选择移动到哪个分组",
@@ -403,8 +404,8 @@
       "expandCard": "展开卡片",
       "openFull": "打开完整视图",
       "openWidgets": "打开小部件",
-      "pinToPage": "贴到页面",
       "pinnedOnPage": "已贴在页面",
+      "pinToPage": "贴到页面",
       "unpinFromPage": "取消贴在页面"
     },
     "countdown": {
@@ -431,6 +432,13 @@
       "todayShort": "今天",
       "unpinCover": "取消封面置顶",
       "yearlyBadge": "每年"
+    },
+    "note": {
+      "empty": "暂无便签",
+      "pillCount": "{{count}} 条便签",
+      "placeholder": "随手记点什么…",
+      "showEditor": "返回编辑",
+      "showList": "便签列表"
     },
     "pomodoro": {
       "breakDone": "休息结束，准备开始下一轮专注吧",
@@ -495,8 +503,8 @@
       "filterActive": "未完成",
       "filterAll": "全部",
       "filterCompleted": "已完成",
-      "focusTask": "关联到番茄钟专注",
       "focusing": "专注中",
+      "focusTask": "关联到番茄钟专注",
       "pillCount": "{{count}} 待办",
       "quickAddPlaceholder": "添加待办，回车保存",
       "searchPlaceholder": "搜索待办事项…",

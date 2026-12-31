@@ -30,6 +30,7 @@ const createPlacement = (anchor: WidgetAnchor): WidgetPlacement => ({
 })
 
 export const DEFAULT_WIDGET_LAYOUT: WidgetLayoutState = {
+  note: createPlacement('top-left'),
   todo: createPlacement('top-left'),
   pomodoro: createPlacement('top-right'),
   timer: createPlacement('bottom-left'),
@@ -71,6 +72,7 @@ export function normalizeWidgetLayout(
   raw: Partial<WidgetLayoutState> | null | undefined,
 ): WidgetLayoutState {
   return {
+    note: normalizePlacement(raw?.note, DEFAULT_WIDGET_LAYOUT.note),
     todo: normalizePlacement(raw?.todo, DEFAULT_WIDGET_LAYOUT.todo),
     pomodoro: normalizePlacement(raw?.pomodoro, DEFAULT_WIDGET_LAYOUT.pomodoro),
     timer: normalizePlacement(raw?.timer, DEFAULT_WIDGET_LAYOUT.timer),

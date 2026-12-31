@@ -316,6 +316,7 @@
       "moveDown": "Aşağı taşı",
       "moveTo": "Gruba Taşı",
       "moveUp": "Yukarı taşı",
+      "openAll": "Tüm bağlantıları aç ({{count}})",
       "rename": "Yeniden adlandır",
       "selectAddTarget": "Yeni bağlantı için bir grup seçin",
       "selectMoveTarget": "Taşımak için bir grup seçin",
@@ -403,8 +404,8 @@
       "expandCard": "Kartı genişlet",
       "openFull": "Tam görünümü aç",
       "openWidgets": "Bileşenleri aç",
-      "pinToPage": "Sayfaya sabitle",
       "pinnedOnPage": "Sayfada sabit",
+      "pinToPage": "Sayfaya sabitle",
       "unpinFromPage": "Sabitlemeyi kaldır"
     },
     "countdown": {
@@ -431,6 +432,13 @@
       "todayShort": "Bugün",
       "unpinCover": "Kapak sabitlemesini kaldır",
       "yearlyBadge": "Yıllık"
+    },
+    "note": {
+      "empty": "Henüz not yok",
+      "pillCount": "{{count}} not",
+      "placeholder": "Hızlı bir not yaz…",
+      "showEditor": "Düzenleyiciye dön",
+      "showList": "Not listesi"
     },
     "pomodoro": {
       "breakDone": "Mola bitti. Yeni odaklanma oturumuna hazır mısınız?",
@@ -495,8 +503,8 @@
       "filterActive": "Aktif",
       "filterAll": "Tümü",
       "filterCompleted": "Tamamlanan",
-      "focusTask": "Pomodoro ile odaklan",
       "focusing": "Odaklanıyor",
+      "focusTask": "Pomodoro ile odaklan",
       "pillCount": "{{count}} görev",
       "quickAddPlaceholder": "Görev ekle ve Enter'a bas",
       "searchPlaceholder": "Görevlerde ara…",

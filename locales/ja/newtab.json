@@ -316,6 +316,7 @@
       "moveDown": "下に移動",
       "moveTo": "グループへ移動",
       "moveUp": "上に移動",
+      "openAll": "すべてのリンクを開く（{{count}}）",
       "rename": "名前を変更",
       "selectAddTarget": "追加先のグループを選択",
       "selectMoveTarget": "移動先のグループを選択",
@@ -403,8 +404,8 @@
       "expandCard": "カードを展開",
       "openFull": "フル表示を開く",
       "openWidgets": "ウィジェットを開く",
-      "pinToPage": "ページに固定",
       "pinnedOnPage": "固定中",
+      "pinToPage": "ページに固定",
       "unpinFromPage": "固定を解除"
     },
     "countdown": {
@@ -431,6 +432,13 @@
       "todayShort": "今日",
       "unpinCover": "カバー固定を解除",
       "yearlyBadge": "毎年"
+    },
+    "note": {
+      "empty": "メモはまだありません",
+      "pillCount": "{{count}} 件のメモ",
+      "placeholder": "メモを入力…",
+      "showEditor": "編集に戻る",
+      "showList": "メモ一覧"
     },
     "pomodoro": {
       "breakDone": "休憩が終わりました。次の集中を始めましょう。",
@@ -495,8 +503,8 @@
       "filterActive": "未完了",
       "filterAll": "すべて",
       "filterCompleted": "完了済み",
-      "focusTask": "ポモドーロで集中する",
       "focusing": "集中中",
+      "focusTask": "ポモドーロで集中する",
       "pillCount": "{{count}} 件のToDo",
       "quickAddPlaceholder": "タスクを入力して Enter で追加",
       "searchPlaceholder": "タスクを検索…",
