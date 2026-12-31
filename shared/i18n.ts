@@ -47,6 +47,7 @@ const resources = __LEMON_IS_WEB__
         '/locales/*/settings.json',
         '/locales/*/faq.json',
         '/locales/*/web.json',
+        '/locales/*/webdav.json',
       ],
       { import: 'default' },
     )
