@@ -249,6 +249,36 @@
     "wallpapers": "ローカル画像壁紙",
     "wallpapersNote": "動画壁紙は対象外です。1 枚あたり最大 20 MB で、上限を超える画像はスキップされます。"
   },
+  "serverSync": {
+    "cancel": "キャンセル",
+    "changePassword": "パスワード変更",
+    "description": "サードパーティの WebDAV を使わず、このサーバーへ直接同期します。有効化するとページを開くたびに最新データを取得し、変更を自動アップロードします。",
+    "messages": {
+      "disabled": "サーバー同期をオフにしました",
+      "enabled": "サーバー同期を有効化し同期しました",
+      "failed": "サーバー同期に失敗しました",
+      "pulled": "サーバーから最新データを取得しました",
+      "pushed": "ローカルデータをサーバーへアップロードしました",
+      "unavailable": "内蔵同期サービスが見つかりません",
+      "wrongPassword": "同期パスワードが正しくありません"
+    },
+    "meta": "クラウド v{{version}} · クラウド更新：{{cloudTime}} · 最終同期：{{localTime}}",
+    "passwordDialogTitle": "サーバー同期パスワードを入力",
+    "passwordLabel": "同期パスワード",
+    "passwordPlaceholder": "サーバーの SYNC_PASSWORD を入力",
+    "passwordProtected": "パスワード保護",
+    "passwordRequired": "パスワードを入力してください",
+    "pullNow": "クラウドを取得",
+    "pushNow": "ローカルを送信",
+    "status": {
+      "disabled": "オフ",
+      "enabled": "オン",
+      "unavailable": "利用不可"
+    },
+    "title": "サーバー同期",
+    "unavailableHint": "/api/sync サービスが検出されませんでした（内蔵 Node/Docker サーバーで配信時のみ利用可能）。",
+    "verifyAndEnable": "確認して有効化"
+  },
   "setup": {
     "advanced": "詳細設定",
     "back": "戻る",

@@ -249,6 +249,36 @@
     "wallpapers": "本機圖片牆紙",
     "wallpapersNote": "不包括影片牆紙，每張上限 20 MB，超出上限的圖片會自動略過。"
   },
+  "serverSync": {
+    "cancel": "取消",
+    "changePassword": "修改密碼",
+    "description": "同步至目前部署伺服器的本機檔案，無需設定第三方 WebDAV；開啟後開啟頁面會自動以雲端為準拉取，本機變更後自動上傳。",
+    "messages": {
+      "disabled": "已關閉伺服器同步",
+      "enabled": "已開啟伺服器同步並完成同步",
+      "failed": "伺服器同步失敗，請稍後重試",
+      "pulled": "已從伺服器拉取最新資料",
+      "pushed": "已上傳目前資料至伺服器",
+      "unavailable": "目前部署未偵測到內建同步服務",
+      "wrongPassword": "同步密碼不正確，請重試"
+    },
+    "meta": "雲端版本 v{{version}} · 雲端更新：{{cloudTime}} · 本機同步：{{localTime}}",
+    "passwordDialogTitle": "輸入伺服器同步密碼",
+    "passwordLabel": "同步密碼",
+    "passwordPlaceholder": "請輸入伺服器 SYNC_PASSWORD",
+    "passwordProtected": "已受密碼保護",
+    "passwordRequired": "請輸入同步密碼",
+    "pullNow": "拉取雲端",
+    "pushNow": "上傳本機",
+    "status": {
+      "disabled": "未開啟",
+      "enabled": "已開啟",
+      "unavailable": "服務未啟用"
+    },
+    "title": "伺服器同步",
+    "unavailableHint": "未偵測到 /api/sync 服務（僅在透過內建 Node/Docker 服務部署時可用）。",
+    "verifyAndEnable": "驗證並開啟"
+  },
   "setup": {
     "advanced": "進階設定",
     "back": "上一步",

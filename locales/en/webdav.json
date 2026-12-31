@@ -249,6 +249,36 @@
     "wallpapers": "Local image wallpapers",
     "wallpapersNote": "Excluding video wallpapers. Each image can be up to 20 MB; images exceeding this limit will be skipped."
   },
+  "serverSync": {
+    "cancel": "Cancel",
+    "changePassword": "Change password",
+    "description": "Sync directly with this server without third-party WebDAV. When enabled, opening the page pulls the latest server state and local changes push automatically.",
+    "messages": {
+      "disabled": "Server sync disabled",
+      "enabled": "Server sync enabled and synced",
+      "failed": "Server sync failed, please try again",
+      "pulled": "Pulled latest data from server",
+      "pushed": "Uploaded local data to server",
+      "unavailable": "Built-in sync service not detected",
+      "wrongPassword": "Incorrect sync password"
+    },
+    "meta": "Cloud v{{version}} · Cloud updated: {{cloudTime}} · Last synced: {{localTime}}",
+    "passwordDialogTitle": "Enter server sync password",
+    "passwordLabel": "Sync password",
+    "passwordPlaceholder": "Enter server SYNC_PASSWORD",
+    "passwordProtected": "Password protected",
+    "passwordRequired": "Please enter the sync password",
+    "pullNow": "Pull cloud",
+    "pushNow": "Push local",
+    "status": {
+      "disabled": "Off",
+      "enabled": "On",
+      "unavailable": "Unavailable"
+    },
+    "title": "Server sync",
+    "unavailableHint": "No /api/sync service detected (available when deployed with the built-in Node/Docker server).",
+    "verifyAndEnable": "Verify & enable"
+  },
   "setup": {
     "advanced": "Advanced settings",
     "back": "Back",

@@ -20,7 +20,7 @@ import type {
   SyncNotificationCategory,
 } from '../types'
 
-import { initWebServerSync, scheduleWebServerPush } from './serverSync'
+import { initWebServerSync, scheduleWebServerPush } from '@/shared/serverSync'
 import { finalizeBulkStorageReplace, runBulkStorageReplace } from './storage'
 
 const PENDING_APPLY_KEY = 'pending-apply-v1'

@@ -249,6 +249,36 @@
     "wallpapers": "本地图片壁纸",
     "wallpapersNote": "不含视频壁纸，每张最多20MB，超出时跳过该图片"
   },
+  "serverSync": {
+    "cancel": "取消",
+    "changePassword": "修改密码",
+    "description": "同步到当前部署服务器的本地文件，无需配置第三方 WebDAV；开启后打开页面会自动以云端为准拉取，本地变更后自动上传。",
+    "messages": {
+      "disabled": "已关闭服务器同步",
+      "enabled": "已开启服务器同步并完成同步",
+      "failed": "服务器同步失败，请稍后重试",
+      "pulled": "已从服务器拉取最新数据",
+      "pushed": "已上传当前数据到服务器",
+      "unavailable": "当前部署未检测到内置同步服务",
+      "wrongPassword": "同步密码不正确，请重试"
+    },
+    "meta": "云端版本 v{{version}} · 云端更新：{{cloudTime}} · 本机同步：{{localTime}}",
+    "passwordDialogTitle": "输入服务器同步密码",
+    "passwordLabel": "同步密码",
+    "passwordPlaceholder": "请输入服务器 SYNC_PASSWORD",
+    "passwordProtected": "已加密保护",
+    "passwordRequired": "请输入同步密码",
+    "pullNow": "拉取云端",
+    "pushNow": "上传本地",
+    "status": {
+      "disabled": "未开启",
+      "enabled": "已开启",
+      "unavailable": "服务未启用"
+    },
+    "title": "服务器同步",
+    "unavailableHint": "未检测到 /api/sync 服务（仅在通过内置 Node/Docker 服务部署时可用）。",
+    "verifyAndEnable": "验证并开启"
+  },
   "setup": {
     "advanced": "高级设置",
     "back": "上一步",
